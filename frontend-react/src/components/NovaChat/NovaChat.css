@@ -296,3 +296,13 @@
     border-bottom: none;
     scrollbar-width: none;
 }
+
+@media (max-width: 600px) {
+    .nova-chat-panel {
+        left: 10px;
+        right: 10px;
+        width: auto;
+        bottom: 132px;
+        height: min(64vh, 460px);
+    }
+}

@@ -6,6 +6,16 @@
     padding: 10px;
     cursor: pointer;
     transition: background .25s ease, transform .25s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.search-grid .song-card,
+.recent-grid .song-card,
+.spotify-songs-grid .song-card,
+.collection-songs-grid .song-card {
+    width: 100%;
+    min-width: 0;
 }
 
 .song-card:hover {
@@ -21,7 +31,9 @@
 
 .song-image img {
     width: 100%;
-    height: 128px;
+    aspect-ratio: 1 / 1;
+    height: auto;
+    max-height: 160px;
     display: block;
     object-fit: cover;
     border-radius: 8px;
@@ -34,10 +46,10 @@
 
 .play-button {
     position: absolute;
-    right: 10px;
-    bottom: 10px;
-    width: 40px;
-    height: 40px;
+    right: 8px;
+    bottom: 8px;
+    width: 38px;
+    height: 38px;
     border: none;
     border-radius: 50%;
     background: #1DB954;
@@ -84,4 +96,63 @@
 
 .song-info span {
     display: none;
+}
+
+.song-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+.song-action-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: none;
+    color: #b3b3b3;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.song-action-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+}
+
+.song-action-btn.active {
+    color: #1db954;
+}
+
+@media (hover: none), (max-width: 768px) {
+    .play-button {
+        opacity: 1;
+        transform: translateY(0);
+        width: 34px;
+        height: 34px;
+    }
+}
+
+@media (max-width: 480px) {
+    .song-card {
+        width: 148px;
+        padding: 8px;
+    }
+    .search-grid .song-card,
+    .recent-grid .song-card,
+    .spotify-songs-grid .song-card,
+    .collection-songs-grid .song-card {
+        width: 100%;
+    }
+    .song-info h3 {
+        font-size: 13px;
+    }
+    .song-info p {
+        font-size: 11px;
+    }
 }

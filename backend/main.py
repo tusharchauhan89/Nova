@@ -5,7 +5,7 @@ import os
 
 load_dotenv()
 
-from routers import music, playlists, voice, auth, chat, jiosaavn_sync
+from routers import music, playlists, voice, auth, chat, jiosaavn_sync, spotify
 
 app = FastAPI(
     title="WAVE Music API",
@@ -42,6 +42,7 @@ app.include_router(voice.router, prefix="/api/voice", tags=["Voice Assistant"])
 app.include_router(auth.router, prefix="/api/auth", tags=["Auth"])
 app.include_router(chat.router, prefix="/api/chat", tags=["Nova Chat"])
 app.include_router(jiosaavn_sync.router, prefix="/api/jiosaavn", tags=["JioSaavn Sync"])
+app.include_router(spotify.router, prefix="/api/spotify", tags=["Spotify Integration"])
 
 
 @app.get("/")

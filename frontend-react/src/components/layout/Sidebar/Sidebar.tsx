@@ -6,6 +6,7 @@ import {
   Heart,
   Plus,
   Library,
+  Disc3,
   SlidersHorizontal,
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
@@ -108,6 +109,14 @@ function Sidebar() {
           title="Library"
         >
           <Library size={22} />
+        </NavLink>
+
+        <NavLink
+          to="/spotify"
+          className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+          title="Spotify Connect"
+        >
+          <Disc3 size={22} />
         </NavLink>
 
         <NavLink

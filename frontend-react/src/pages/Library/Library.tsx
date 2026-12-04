@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { listPlaylists, createPlaylist, type Playlist } from "../../services/playlist";
 import { isLoggedIn } from "../../services/auth";
-import { Heart, Music, Plus, Link2 } from "lucide-react";
+import { Heart, Music, Plus, Link2, Disc3 } from "lucide-react";
 import "./Library.css";
 
 function Library() {
@@ -50,6 +50,18 @@ function Library() {
       <div className="library-header">
         <h1>Your Library</h1>
         <div className="library-actions">
+          <Link
+            to="/spotify"
+            className="btn-new-playlist"
+            style={{
+              background: "#1db954",
+              color: "#000",
+              textDecoration: "none",
+            }}
+          >
+            <Disc3 size={15} style={{ marginRight: 6, verticalAlign: -3 }} />
+            Spotify
+          </Link>
           <Link
             to="/settings"
             className="btn-new-playlist"

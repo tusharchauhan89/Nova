@@ -7,9 +7,11 @@ import {
   Eye,
   EyeOff,
   Music,
+  Disc3,
 } from "lucide-react";
 
 import { login } from "../../services/auth";
+import { redirectToSpotifyLogin } from "../../services/spotify";
 
 function Login() {
   const navigate = useNavigate();
@@ -151,6 +153,24 @@ function Login() {
             </button>
 
           </form>
+
+          <button
+            type="button"
+            className="login-spotify-btn"
+            onClick={() => {
+              setError("");
+              redirectToSpotifyLogin().catch((err: unknown) => {
+                setError(
+                  err instanceof Error
+                    ? err.message
+                    : "Could not start Spotify login."
+                );
+              });
+            }}
+          >
+            <Disc3 size={18} />
+            Continue with Spotify
+          </button>
 
           <div className="login-footer">
 

@@ -17,6 +17,7 @@ import {
   isSameTrack,
   canonicalSongTitle,
 } from "../services/music";
+import { matchSpotifyTrackForPlayback } from "../services/spotify";
 
 export interface SongImage {
   quality: string;
@@ -252,7 +253,21 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     async (song: Song) => {
       let streamUrl = getBestStreamUrl(song);
 
-      if (!streamUrl && song.id) {
+      if (!streamUrl && song._source === "spotify") {
+        try {
+          const resolved = await matchSpotifyTrackForPlayback(song);
+          streamUrl = resolved.streamUrl;
+          song.downloadUrl = [{ quality: "320kbps", url: streamUrl }];
+          if (resolved.matchedSong?.language && !song.language) {
+            song.language = resolved.matchedSong.language;
+          }
+          if (resolved.matchedSong?.album?.id && song.album && !song.album.id) {
+            song.album.id = resolved.matchedSong.album.id;
+          }
+        } catch (err) {
+          console.error("Failed to match Spotify stream URL", err);
+        }
+      } else if (!streamUrl && song.id && !String(song.id).startsWith("spotify:")) {
         try {
           const full = await getSong(song.id);
           streamUrl = getBestStreamUrl(full);

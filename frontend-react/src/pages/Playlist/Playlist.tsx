@@ -4,6 +4,7 @@ import { getUserPlaylist, removeSongFromPlaylist } from "../../services/playlist
 import { normalizeSong } from "../../services/music";
 import SongCard from "../../components/SongCard";
 import { usePlayer, type Song } from "../../context/PlayerContext";
+import "../LikedSongs/LikedSongs.css";
 
 function Playlist() {
   const { id } = useParams<{ id: string }>();
@@ -13,21 +14,46 @@ function Playlist() {
 
   useEffect(() => {
     if (!id) return;
-    getUserPlaylist(id).then((pl) => {
-      setName(pl?.name || "Playlist");
-      setSongs((pl?.songs || []).map((r: any) => normalizeSong(r.song_data || r)));
-    }).catch(console.error);
+    getUserPlaylist(id)
+      .then((pl) => {
+        setName(pl?.name || "Playlist");
+        setSongs(
+          (pl?.songs || []).map((r: { song_data?: unknown }) =>
+            normalizeSong(r.song_data || r)
+          )
+        );
+      })
+      .catch(console.error);
   }, [id]);
 
   return (
-    <div>
-      <h1>{name}</h1>
-      {songs[0] && <button onClick={() => playSong(songs[0], songs)}>Play all</button>}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
+    <div className="collection-page">
+      <div className="collection-header">
+        <h1>{name || "Playlist"}</h1>
+        {songs[0] && (
+          <button
+            type="button"
+            className="collection-play-all"
+            onClick={() => playSong(songs[0], songs)}
+          >
+            Play all
+          </button>
+        )}
+      </div>
+      <div className="collection-songs-grid">
         {songs.map((s) => (
-          <div key={s.id}>
+          <div key={s.id} className="collection-card-wrap">
             <SongCard song={s} queue={songs} />
-            <button onClick={() => id && removeSongFromPlaylist(id, s.id).then(() => setSongs((p) => p.filter((x) => x.id !== s.id)))}>
+            <button
+              type="button"
+              className="collection-remove-btn"
+              onClick={() =>
+                id &&
+                removeSongFromPlaylist(id, s.id).then(() =>
+                  setSongs((p) => p.filter((x) => x.id !== s.id))
+                )
+              }
+            >
               Remove
             </button>
           </div>

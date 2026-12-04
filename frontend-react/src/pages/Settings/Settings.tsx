@@ -12,7 +12,9 @@ import {
   Sparkles,
   Check,
   ExternalLink,
+  Disc3,
 } from "lucide-react";
+import { isSpotifyConnected, getSpotifyUserProfile } from "../../services/spotify";
 import {
   getJioSaavnStatus,
   getSyncPreferences,
@@ -255,12 +257,41 @@ function Settings() {
   return (
     <div className="settings-page">
       <div className="settings-header">
-        <h1>Settings & JioSaavn Sync</h1>
+        <h1>Settings & Connected Accounts</h1>
         <p>
-          Connect your public JioSaavn playlists, personalize your taste profile,
-          and configure smart queue autoplay.
+          Connect your Spotify account via OAuth 2.0, import public JioSaavn
+          playlists, and personalize your smart queue autoplay.
         </p>
       </div>
+
+      {/* Section 0: Spotify OAuth Account Connection */}
+      <section className="settings-card">
+        <div className="settings-card-header">
+          <div className="settings-card-title">
+            <div className="settings-icon-badge">
+              <Disc3 size={20} />
+            </div>
+            <div>
+              <h2>Spotify Account Integration</h2>
+              <span>
+                {isSpotifyConnected()
+                  ? `Connected as ${
+                      getSpotifyUserProfile()?.display_name || "Spotify User"
+                    }`
+                  : "Official Spotify OAuth 2.0 PKCE — access your Liked Songs, Playlists & Top Tracks"}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn-green"
+            onClick={() => navigate("/spotify")}
+          >
+            <Disc3 size={15} />
+            {isSpotifyConnected() ? "Open Spotify Hub" : "Connect Spotify"}
+          </button>
+        </div>
+      </section>
 
       {/* Section 1: JioSaavn Official Policy & Public Playlist Sync */}
       <section className="settings-card">

@@ -163,7 +163,7 @@ function Topbar() {
 
       {/* Center */}
       <div className="search-container">
-        <Search size={20} />
+        <Search size={18} />
         <input
           type="text"
           placeholder="What do you want to play?"
@@ -175,16 +175,26 @@ function Topbar() {
           className={`voice-btn ${listening ? "listening" : ""}`}
           type="button"
           onClick={toggle}
+          aria-label="Voice search"
         >
-          <Mic size={18} />
+          <Mic size={17} />
+        </button>
+        <button
+          className="nova-btn-mobile"
+          type="button"
+          onClick={() => setNovaOpen(true)}
+          title="Nova AI"
+          aria-label="Nova AI"
+        >
+          ✦
         </button>
       </div>
 
       {/* Right */}
       <div className="topbar-right">
-        {/* Nova AI Button */}
+        {/* Nova AI Button (desktop) */}
         <button
-          className="nova-btn"
+          className="nova-btn desktop-only"
           type="button"
           onClick={() => setNovaOpen(true)}
           title="Grove AI"

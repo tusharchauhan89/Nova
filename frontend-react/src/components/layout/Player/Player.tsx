@@ -11,9 +11,11 @@ import {
   ListMusic,
   Laptop2,
   Volume2,
+  VolumeX,
   X,
   Radio,
   Trash2,
+  Music,
 } from "lucide-react";
 
 import { useEffect, useState } from "react";
@@ -29,6 +31,7 @@ import {
 type PlayerProps = {
   showQueue: boolean;
   setShowQueue: React.Dispatch<React.SetStateAction<boolean>>;
+  onOpenNowPlaying?: () => void;
 };
 
 function formatTime(seconds: number) {
@@ -54,18 +57,20 @@ function getSongImage(song?: Song | null) {
 function getSongArtists(song?: Song | null) {
   return (
     song?.artists?.primary?.map((artist) => artist.name).join(", ") ||
-    "Unknown Artist"
+    (song ? "Unknown Artist" : "Tap any song to start")
   );
 }
 
-function Player({ showQueue, setShowQueue }: PlayerProps) {
+function Player({ showQueue, setShowQueue, onOpenNowPlaying }: PlayerProps) {
   const {
     currentSong,
     queue,
     currentIndex,
 
     isPlaying,
+    isLoading,
     isLoadingRelated,
+    isMuted,
 
     progress,
     duration,
@@ -85,6 +90,7 @@ function Player({ showQueue, setShowQueue }: PlayerProps) {
     seek,
 
     setVolume,
+    toggleMute,
 
     toggleShuffle,
     cycleRepeat,
@@ -110,7 +116,8 @@ function Player({ showQueue, setShowQueue }: PlayerProps) {
     loadLikedSongs();
   }, []);
 
-  const handleLike = async () => {
+  const handleLike = async (e: React.MouseEvent) => {
+    e.stopPropagation();
     if (!currentSong) return;
 
     try {
@@ -130,6 +137,8 @@ function Player({ showQueue, setShowQueue }: PlayerProps) {
 
   const image = getSongImage(currentSong);
   const artist = getSongArtists(currentSong);
+  const progressPct =
+    duration > 0 ? Math.min(100, Math.max(0, (progress / duration) * 100)) : 0;
 
   const upcomingEntries =
     currentIndex >= 0
@@ -154,7 +163,13 @@ function Player({ showQueue, setShowQueue }: PlayerProps) {
       className="queue-item"
       onClick={() => void jumpToIndex(actualIndex)}
     >
-      <img src={getSongImage(song)} alt={song.name} />
+      {getSongImage(song) ? (
+        <img src={getSongImage(song)} alt={song.name} />
+      ) : (
+        <div className="queue-cover-fallback">
+          <Music size={18} />
+        </div>
+      )}
 
       <div className="queue-song-info">
         <strong>{song.name}</strong>
@@ -178,13 +193,44 @@ function Player({ showQueue, setShowQueue }: PlayerProps) {
   return (
     <>
       <footer className="player">
-        {/* LEFT */}
-        <div className="player-left">
-          <img
-            src={image}
-            alt={currentSong?.name || ""}
-            className="player-cover"
+        {/* Interactive Top Edge Progress Bar for Mobile */}
+        <div className="mobile-progress-track">
+          <div
+            className="mobile-progress-fill"
+            style={{ width: `${progressPct}%` }}
           />
+          <input
+            type="range"
+            aria-label="Seek track position"
+            className="mobile-progress-slider"
+            min={0}
+            max={duration || 0}
+            step={0.5}
+            value={progress}
+            onChange={(e) => seek(Number(e.target.value))}
+          />
+        </div>
+
+        {/* LEFT */}
+        <div
+          className="player-left"
+          onClick={() => {
+            if (window.innerWidth <= 768 && currentSong && onOpenNowPlaying) {
+              onOpenNowPlaying();
+            }
+          }}
+        >
+          {image ? (
+            <img
+              src={image}
+              alt={currentSong?.name || ""}
+              className="player-cover"
+            />
+          ) : (
+            <div className="player-cover player-cover-fallback">
+              <Music size={20} />
+            </div>
+          )}
 
           <div className="player-song">
             <h4>{currentSong?.name ?? "Nothing Playing"}</h4>
@@ -192,10 +238,12 @@ function Player({ showQueue, setShowQueue }: PlayerProps) {
           </div>
 
           <button
-            className={`icon-button ${
+            type="button"
+            className={`icon-button player-like-btn ${
               likedSongs.includes(currentSong?.id || "") ? "active" : ""
             }`}
             onClick={handleLike}
+            aria-label="Like song"
           >
             <Heart
               size={18}
@@ -212,34 +260,53 @@ function Player({ showQueue, setShowQueue }: PlayerProps) {
         <div className="player-center">
           <div className="player-controls">
             <button
-              className={`icon-button ${shuffle ? "active" : ""}`}
+              type="button"
+              className={`icon-button desktop-control ${shuffle ? "active" : ""}`}
               onClick={toggleShuffle}
+              aria-label="Shuffle"
             >
               <Shuffle size={18} />
             </button>
 
-            <button className="icon-button" onClick={previous}>
-              <SkipBack size={20} />
+            <button
+              type="button"
+              className="icon-button"
+              onClick={() => void previous()}
+              aria-label="Previous track"
+            >
+              <SkipBack size={19} />
             </button>
 
             <button
+              type="button"
               className="play-button-main"
-              onClick={() => (isPlaying ? pause() : play())}
+              onClick={() => void (isPlaying ? pause() : play())}
+              disabled={!currentSong || isLoading}
+              aria-label={isPlaying ? "Pause" : "Play"}
             >
               {isPlaying ? (
-                <Pause size={20} fill="black" />
+                <Pause size={18} fill="black" />
               ) : (
-                <Play size={20} fill="black" />
+                <Play size={18} fill="black" />
               )}
             </button>
 
-            <button className="icon-button" onClick={next}>
-              <SkipForward size={20} />
+            <button
+              type="button"
+              className="icon-button"
+              onClick={() => void next()}
+              aria-label="Next track"
+            >
+              <SkipForward size={19} />
             </button>
 
             <button
-              className={`icon-button ${repeat !== "off" ? "active" : ""}`}
+              type="button"
+              className={`icon-button desktop-control ${
+                repeat !== "off" ? "active" : ""
+              }`}
               onClick={cycleRepeat}
+              aria-label="Repeat mode"
             >
               <div className="repeat-icon">
                 <Repeat size={18} />
@@ -267,25 +334,38 @@ function Player({ showQueue, setShowQueue }: PlayerProps) {
         {/* RIGHT */}
         <div className="player-right">
           <button
-            className={`icon-button ${showQueue ? "active" : ""}`}
+            type="button"
+            className={`icon-button queue-toggle-btn ${showQueue ? "active" : ""}`}
             onClick={() => setShowQueue((prev) => !prev)}
             title="Playing Queue"
+            aria-label="Playing Queue"
           >
-            <ListMusic size={18} />
+            <ListMusic size={19} />
           </button>
 
-          <button className="icon-button">
+          <button type="button" className="icon-button desktop-only-btn">
             <Laptop2 size={18} />
           </button>
 
-          <Volume2 size={18} />
+          <button
+            type="button"
+            className="icon-button desktop-only-btn"
+            onClick={toggleMute}
+            aria-label="Mute"
+          >
+            {isMuted || volume === 0 ? (
+              <VolumeX size={18} />
+            ) : (
+              <Volume2 size={18} />
+            )}
+          </button>
 
           <input
             type="range"
             min={0}
             max={100}
-            value={volume * 100}
-            className="volume-slider"
+            value={(isMuted ? 0 : volume) * 100}
+            className="volume-slider desktop-only-btn"
             onChange={(e) => setVolume(Number(e.target.value) / 100)}
           />
         </div>
@@ -313,6 +393,7 @@ function Player({ showQueue, setShowQueue }: PlayerProps) {
               </button>
 
               <button
+                type="button"
                 className="icon-button"
                 onClick={() => setShowQueue(false)}
               >
@@ -334,7 +415,13 @@ function Player({ showQueue, setShowQueue }: PlayerProps) {
                       className="queue-item active"
                       onClick={() => void jumpToIndex(currentIndex)}
                     >
-                      <img src={image} alt={currentSong.name} />
+                      {image ? (
+                        <img src={image} alt={currentSong.name} />
+                      ) : (
+                        <div className="queue-cover-fallback">
+                          <Music size={18} />
+                        </div>
+                      )}
 
                       <div className="queue-song-info">
                         <strong>{currentSong.name}</strong>
@@ -368,9 +455,7 @@ function Player({ showQueue, setShowQueue }: PlayerProps) {
                 )}
 
                 {isLoadingRelated && (
-                  <p className="queue-loading">
-                    Finding similar tracks…
-                  </p>
+                  <p className="queue-loading">Finding similar tracks…</p>
                 )}
               </>
             )}

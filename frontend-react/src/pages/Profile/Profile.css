@@ -493,6 +493,15 @@
 }
 
 @media (max-width: 480px) {
+    .profile-page {
+        padding-bottom: 140px;
+    }
+    .profile-hero {
+        padding: 24px 14px 24px;
+    }
+    .profile-body {
+        padding: 8px 14px 120px;
+    }
     .hero-info h1 {
         font-size: 32px;
     }

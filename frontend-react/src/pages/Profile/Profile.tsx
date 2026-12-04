@@ -17,6 +17,7 @@ import {
   Clock,
   History,
   Star,
+  Disc3,
 } from "lucide-react";
 import groveLogo from "../../assets/image.png";
 import "./Profile.css";
@@ -250,6 +251,13 @@ function Profile() {
         {/* Actions */}
         <section className="section">
           <div className="actions-row">
+            <button
+              className="secondary-btn"
+              onClick={() => navigate("/spotify")}
+            >
+              <Disc3 size={17} color="#1db954" />
+              Spotify Account
+            </button>
             <button
               className="secondary-btn"
               onClick={() => navigate("/settings")}

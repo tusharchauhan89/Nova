@@ -238,12 +238,88 @@
     }
 }
 
-@media (max-width: 450px) {
-    /* jo bhi panel class hai — example */
-    .liked-panel,
-    .queue-panel,
-    .now-playing-panel {
-        bottom: 128px !important;
-        z-index: 40;
+@media (max-width: 480px) {
+    .liked-page {
+        margin: -10px -12px 0;
+        padding-bottom: 140px;
+    }
+    .liked-header {
+        padding: 24px 14px 18px;
+    }
+    .liked-meta h1 {
+        font-size: 32px;
+    }
+}
+
+/* Shared Collection Grid for LikedSongs & Playlist pages */
+.collection-page {
+    padding: 20px 24px 120px;
+    color: #fff;
+}
+
+.collection-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.collection-header h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.collection-play-all {
+    background: #1db954;
+    color: #000;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.collection-songs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+}
+
+.collection-card-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.collection-remove-btn {
+    background: #1f1f1f;
+    color: #ccc;
+    border: 1px solid #303030;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.collection-remove-btn:hover {
+    color: #ff7b7b;
+    border-color: #ff7b7b;
+}
+
+@media (max-width: 768px) {
+    .collection-page {
+        padding: 12px 8px 148px;
+    }
+    .collection-header h1 {
+        font-size: 22px;
+    }
+    .collection-songs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
     }
 }

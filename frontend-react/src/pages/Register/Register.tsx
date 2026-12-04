@@ -1,8 +1,9 @@
 import "./Register.css";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Disc3 } from "lucide-react";
 import { register } from "../../services/auth";
+import { redirectToSpotifyLogin } from "../../services/spotify";
 
 // Put the Grove logo image in your assets folder and update the path
 import groveLogo from "../../assets/image.png";
@@ -97,6 +98,39 @@ function Register() {
               {loading ? "Creating Account..." : "Create Account"}
             </button>
           </form>
+
+          <button
+            type="button"
+            onClick={() => {
+              setError("");
+              redirectToSpotifyLogin().catch((err: unknown) => {
+                setError(
+                  err instanceof Error
+                    ? err.message
+                    : "Could not start Spotify login."
+                );
+              });
+            }}
+            style={{
+              marginTop: 12,
+              width: "100%",
+              padding: "12px 14px",
+              borderRadius: 500,
+              border: "1px solid rgba(29, 185, 84, 0.45)",
+              background: "rgba(29, 185, 84, 0.12)",
+              color: "#1ed760",
+              fontSize: 14,
+              fontWeight: 700,
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+            }}
+          >
+            <Disc3 size={17} />
+            Continue with Spotify
+          </button>
 
           <p className="footer-text">
             Already have an account?{" "}

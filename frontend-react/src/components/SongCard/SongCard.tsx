@@ -114,20 +114,26 @@ function SongCard({
         <p>{artist}</p>
       </div>
 
-      <div style={{ display: "flex", gap: 8, marginTop: 6, alignItems: "center" }}>
-        <button type="button" onClick={onLike} title="Like">
+      <div className="song-card-actions">
+        <button
+          type="button"
+          className="song-action-btn"
+          onClick={onLike}
+          title="Like"
+        >
           <Heart size={16} />
         </button>
         <button
           type="button"
+          className={`song-action-btn ${queuedFlash ? "active" : ""}`}
           onClick={onQueue}
           title={queuedFlash ? "Added to queue" : "Add to queue"}
-          style={{ color: queuedFlash ? "#1DB954" : undefined }}
         >
           {queuedFlash ? <Check size={16} /> : <ListEnd size={16} />}
         </button>
         <button
           type="button"
+          className="song-action-btn"
           onClick={onAddClick}
           title="Add to playlist"
           disabled={loadingPl}

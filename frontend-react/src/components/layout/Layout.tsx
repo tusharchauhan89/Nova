@@ -13,22 +13,22 @@ function Layout() {
   const [showQueue, setShowQueue] = useState(false);
   const [showNowPlaying, setShowNowPlaying] = useState(false);
   const { currentSong } = usePlayer();
+  const currentSongId = currentSong?.id;
 
   useEffect(() => {
-    if (!currentSong) {
-      setShowNowPlaying(false);
+    if (!currentSongId || window.innerWidth <= 768) {
       return;
     }
-
-    // Phone pe auto-open mat karo — playbar hide ho jata hai
-    const isMobile = window.innerWidth <= 450;
-    if (!isMobile) {
+    const timer = window.setTimeout(() => {
       setShowNowPlaying(true);
-    }
-  }, [currentSong?.id]);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [currentSongId]);
+
+  const nowPlayingOpen = Boolean(currentSongId) && showNowPlaying;
 
   return (
-    <div className={`app-layout ${showNowPlaying ? "np-open" : ""}`}>
+    <div className={`app-layout ${nowPlayingOpen ? "np-open" : ""}`}>
       <Sidebar />
 
       <div className="content-area">
@@ -41,13 +41,17 @@ function Layout() {
         <Player
           showQueue={showQueue}
           setShowQueue={setShowQueue}
+          onOpenNowPlaying={() => {
+            setShowQueue(false);
+            setShowNowPlaying((prev) => !prev);
+          }}
         />
 
         <MobileNav />
       </div>
 
       <NowPlaying
-        open={showNowPlaying}
+        open={nowPlayingOpen}
         onClose={() => setShowNowPlaying(false)}
         onOpenQueue={() => {
           setShowNowPlaying(false);
