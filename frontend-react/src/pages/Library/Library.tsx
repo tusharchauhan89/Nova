@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { listPlaylists, createPlaylist, type Playlist } from "../../services/playlist";
 import { isLoggedIn } from "../../services/auth";
-import { Heart, Music, Plus } from "lucide-react";
+import { Heart, Music, Plus, Link2 } from "lucide-react";
 import "./Library.css";
 
 function Library() {
@@ -50,6 +50,19 @@ function Library() {
       <div className="library-header">
         <h1>Your Library</h1>
         <div className="library-actions">
+          <Link
+            to="/settings"
+            className="btn-new-playlist"
+            style={{
+              background: "#222",
+              color: "#fff",
+              border: "1px solid #383838",
+              textDecoration: "none",
+            }}
+          >
+            <Link2 size={15} style={{ marginRight: 6, verticalAlign: -3 }} />
+            Import from JioSaavn
+          </Link>
           <button className="btn-new-playlist" onClick={create}>
             <Plus size={16} style={{ marginRight: 6, verticalAlign: -3 }} />
             New playlist

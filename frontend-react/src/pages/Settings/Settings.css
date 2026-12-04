@@ -1,0 +1,376 @@
+.settings-page {
+  min-height: 100%;
+  padding: 28px 36px 110px;
+  color: #fff;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.settings-header {
+  margin-bottom: 28px;
+}
+
+.settings-header h1 {
+  margin: 0 0 6px;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.settings-header p {
+  margin: 0;
+  color: #a0a0a0;
+  font-size: 14px;
+}
+
+.settings-card {
+  background: #161616;
+  border: 1px solid #262626;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.settings-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.settings-card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-icon-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(29, 185, 84, 0.14);
+  border: 1px solid rgba(29, 185, 84, 0.35);
+  color: #1db954;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.settings-card-title h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.settings-card-title span {
+  font-size: 12px;
+  color: #888;
+}
+
+.policy-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: rgba(29, 185, 84, 0.08);
+  border: 1px solid rgba(29, 185, 84, 0.25);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #d4d4d4;
+}
+
+.policy-banner svg {
+  color: #1db954;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.sync-form-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sync-input {
+  flex: 1;
+  min-width: 240px;
+  background: #0e0e0e;
+  border: 1px solid #303030;
+  border-radius: 10px;
+  padding: 11px 14px;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.sync-input:focus {
+  border-color: #1db954;
+}
+
+.btn-green {
+  background: #1db954;
+  color: #000;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.btn-green:hover:not(:disabled) {
+  background: #1ed760;
+  transform: scale(1.03);
+}
+
+.btn-green:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-outline {
+  background: #202020;
+  color: #fff;
+  border: 1px solid #343434;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: #2a2a2a;
+  border-color: #4a4a4a;
+}
+
+.sync-status-msg {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.sync-status-msg.ok {
+  background: rgba(29, 185, 84, 0.14);
+  border: 1px solid rgba(29, 185, 84, 0.35);
+  color: #9bf0b8;
+}
+
+.sync-status-msg.err {
+  background: rgba(255, 107, 107, 0.12);
+  border: 1px solid rgba(255, 107, 107, 0.35);
+  color: #ff9c9c;
+}
+
+.resolved-preview {
+  margin-top: 18px;
+  background: #111;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.resolved-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.resolved-cover {
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #222;
+}
+
+.resolved-meta {
+  flex: 1;
+  min-width: 180px;
+}
+
+.resolved-meta h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.resolved-meta p {
+  margin: 0;
+  color: #9a9a9a;
+  font-size: 13px;
+}
+
+.resolved-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.resolved-tracks {
+  margin-top: 14px;
+  max-height: 240px;
+  overflow-y: auto;
+  border-top: 1px solid #222;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.resolved-track-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 13px;
+}
+
+.resolved-track-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.resolved-track-name {
+  font-weight: 600;
+  color: #fff;
+}
+
+.resolved-track-artist {
+  color: #999;
+  font-size: 12px;
+}
+
+.playlist-discover-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.discover-pl-card {
+  background: #121212;
+  border: 1px solid #282828;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.discover-pl-card:hover {
+  border-color: #1db954;
+  background: #1a1a1a;
+}
+
+.discover-pl-card img {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.discover-pl-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.discover-pl-info strong {
+  display: block;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-pl-info span {
+  font-size: 11px;
+  color: #888;
+}
+
+.chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #222;
+  border: 1px solid #333;
+  color: #ddd;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.chip.selected {
+  background: rgba(29, 185, 84, 0.18);
+  border-color: #1db954;
+  color: #1ed760;
+}
+
+.chip-remove {
+  background: none;
+  border: none;
+  color: #999;
+  cursor: pointer;
+  display: inline-flex;
+  padding: 0;
+}
+
+.chip-remove:hover {
+  color: #fff;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid #242424;
+  margin-top: 16px;
+}
+
+.toggle-row h4 {
+  margin: 0 0 3px;
+  font-size: 14px;
+}
+
+.toggle-row p {
+  margin: 0;
+  font-size: 12px;
+  color: #888;
+}
+
+@media (max-width: 640px) {
+  .settings-page {
+    padding: 18px 14px 120px;
+  }
+}

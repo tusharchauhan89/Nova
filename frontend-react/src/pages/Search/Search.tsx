@@ -78,7 +78,7 @@ function Search() {
             <SongCard
               key={s.id}
               song={s}
-              queue={songs}
+              mode="search"
             />
           ))}
         </div>

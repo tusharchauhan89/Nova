@@ -6,6 +6,7 @@ import {
   Heart,
   Plus,
   Library,
+  SlidersHorizontal,
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { listPlaylists, createPlaylist } from "../../../services/playlist";
@@ -107,6 +108,14 @@ function Sidebar() {
           title="Library"
         >
           <Library size={22} />
+        </NavLink>
+
+        <NavLink
+          to="/settings"
+          className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+          title="Settings & JioSaavn Sync"
+        >
+          <SlidersHorizontal size={22} />
         </NavLink>
       </nav>
     </aside>

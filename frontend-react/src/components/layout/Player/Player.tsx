@@ -12,14 +12,13 @@ import {
   Laptop2,
   Volume2,
   X,
+  Radio,
+  Trash2,
 } from "lucide-react";
 
-import {
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 
-import { usePlayer } from "../../../context/PlayerContext";
+import { usePlayer, type Song } from "../../../context/PlayerContext";
 
 import {
   likeSong,
@@ -29,9 +28,7 @@ import {
 
 type PlayerProps = {
   showQueue: boolean;
-  setShowQueue: React.Dispatch<
-    React.SetStateAction<boolean>
-  >;
+  setShowQueue: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 function formatTime(seconds: number) {
@@ -42,21 +39,33 @@ function formatTime(seconds: number) {
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
 
-  return `${mins}:${secs
-    .toString()
-    .padStart(2, "0")}`;
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
 }
 
-function Player({
-  showQueue,
-  setShowQueue,
-}: PlayerProps) {
+function getSongImage(song?: Song | null) {
+  return (
+    song?.image?.[2]?.url ||
+    song?.image?.[1]?.url ||
+    song?.image?.[0]?.url ||
+    ""
+  );
+}
+
+function getSongArtists(song?: Song | null) {
+  return (
+    song?.artists?.primary?.map((artist) => artist.name).join(", ") ||
+    "Unknown Artist"
+  );
+}
+
+function Player({ showQueue, setShowQueue }: PlayerProps) {
   const {
     currentSong,
     queue,
     currentIndex,
 
     isPlaying,
+    isLoadingRelated,
 
     progress,
     duration,
@@ -65,6 +74,7 @@ function Player({
 
     shuffle,
     repeat,
+    autoplayRelated,
 
     play,
     pause,
@@ -78,21 +88,20 @@ function Player({
 
     toggleShuffle,
     cycleRepeat,
+    toggleAutoplayRelated,
 
-    playSong,
+    jumpToIndex,
+    removeFromQueue,
   } = usePlayer();
 
-  const [
-    likedSongs,
-    setLikedSongs,
-  ] = useState<string[]>([]);
+  const [likedSongs, setLikedSongs] = useState<string[]>([]);
 
   useEffect(() => {
     const loadLikedSongs = async () => {
       try {
         const response = await getLikedSongs();
         const songs = Array.isArray(response) ? response : [];
-        setLikedSongs(songs.map((song: any) => String(song.id)));
+        setLikedSongs(songs.map((song: Song) => String(song.id)));
       } catch (error) {
         console.error("Failed to load liked songs", error);
       }
@@ -101,190 +110,146 @@ function Player({
     loadLikedSongs();
   }, []);
 
-  const handleLike =
-    async () => {
-      if (!currentSong) return;
+  const handleLike = async () => {
+    if (!currentSong) return;
 
-      try {
-        if (
-          likedSongs.includes(
-            currentSong.id
-          )
-        ) {
-          await unlikeSong(
-            currentSong.id
-          );
-
-          setLikedSongs(
-            (prev) =>
-              prev.filter(
-                (id) =>
-                  id !==
-                  currentSong.id
-              )
-          );
-        } else {
-          await likeSong(
-            currentSong
-          );
-
-          setLikedSongs(
-            (prev) => [
-              ...prev,
-              currentSong.id,
-            ]
-          );
-        }
-      } catch (error) {
-        console.error(error);
+    try {
+      if (likedSongs.includes(currentSong.id)) {
+        await unlikeSong(currentSong.id);
+        setLikedSongs((prev) =>
+          prev.filter((id) => id !== currentSong.id)
+        );
+      } else {
+        await likeSong(currentSong);
+        setLikedSongs((prev) => [...prev, currentSong.id]);
       }
-    };
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
-  const image =
-    currentSong?.image?.[2]?.url ||
-    currentSong?.image?.[1]?.url ||
-    currentSong?.image?.[0]?.url ||
-    "";
+  const image = getSongImage(currentSong);
+  const artist = getSongArtists(currentSong);
 
-  const artist =
-    currentSong?.artists?.primary
-      ?.map(
-        (artist) =>
-          artist.name
-      )
-      .join(", ") ||
-    "Unknown Artist";
+  const upcomingEntries =
+    currentIndex >= 0
+      ? queue
+          .slice(currentIndex + 1)
+          .map((song, offset) => ({
+            song,
+            actualIndex: currentIndex + 1 + offset,
+          }))
+      : [];
+
+  const manualEntries = upcomingEntries.filter(
+    (entry) => entry.song._queueSource === "manual"
+  );
+  const upNextEntries = upcomingEntries.filter(
+    (entry) => entry.song._queueSource !== "manual"
+  );
+
+  const renderQueueItem = (song: Song, actualIndex: number) => (
+    <div
+      key={`${song.id}-${actualIndex}`}
+      className="queue-item"
+      onClick={() => void jumpToIndex(actualIndex)}
+    >
+      <img src={getSongImage(song)} alt={song.name} />
+
+      <div className="queue-song-info">
+        <strong>{song.name}</strong>
+        <p>{getSongArtists(song)}</p>
+      </div>
+
+      <button
+        type="button"
+        className="queue-remove-btn"
+        title="Remove from queue"
+        onClick={(e) => {
+          e.stopPropagation();
+          removeFromQueue(actualIndex);
+        }}
+      >
+        <Trash2 size={14} />
+      </button>
+    </div>
+  );
 
   return (
     <>
       <footer className="player">
-
         {/* LEFT */}
-
         <div className="player-left">
-
           <img
             src={image}
-            alt={
-              currentSong?.name || ""
-            }
+            alt={currentSong?.name || ""}
             className="player-cover"
           />
 
           <div className="player-song">
-
-            <h4>
-              {currentSong?.name ??
-                "Nothing Playing"}
-            </h4>
-
+            <h4>{currentSong?.name ?? "Nothing Playing"}</h4>
             <p>{artist}</p>
-
           </div>
 
           <button
             className={`icon-button ${
-              likedSongs.includes(
-                currentSong?.id || ""
-              )
-                ? "active"
-                : ""
+              likedSongs.includes(currentSong?.id || "") ? "active" : ""
             }`}
             onClick={handleLike}
           >
             <Heart
               size={18}
               fill={
-                likedSongs.includes(
-                  currentSong?.id || ""
-                )
+                likedSongs.includes(currentSong?.id || "")
                   ? "#1DB954"
                   : "none"
               }
             />
           </button>
-
         </div>
 
         {/* CENTER */}
-
         <div className="player-center">
-
           <div className="player-controls">
-
             <button
-              className={`icon-button ${
-                shuffle
-                  ? "active"
-                  : ""
-              }`}
-              onClick={
-                toggleShuffle
-              }
+              className={`icon-button ${shuffle ? "active" : ""}`}
+              onClick={toggleShuffle}
             >
               <Shuffle size={18} />
             </button>
 
-            <button
-              className="icon-button"
-              onClick={previous}
-            >
+            <button className="icon-button" onClick={previous}>
               <SkipBack size={20} />
             </button>
 
             <button
               className="play-button-main"
-              onClick={() =>
-                isPlaying
-                  ? pause()
-                  : play()
-              }
+              onClick={() => (isPlaying ? pause() : play())}
             >
               {isPlaying ? (
-                <Pause
-                  size={20}
-                  fill="black"
-                />
+                <Pause size={20} fill="black" />
               ) : (
-                <Play
-                  size={20}
-                  fill="black"
-                />
+                <Play size={20} fill="black" />
               )}
             </button>
 
-            <button
-              className="icon-button"
-              onClick={next}
-            >
+            <button className="icon-button" onClick={next}>
               <SkipForward size={20} />
             </button>
-                        <button
-              className={`icon-button ${
-                repeat !== "off"
-                  ? "active"
-                  : ""
-              }`}
+
+            <button
+              className={`icon-button ${repeat !== "off" ? "active" : ""}`}
               onClick={cycleRepeat}
             >
               <div className="repeat-icon">
                 <Repeat size={18} />
-
-                {repeat === "one" && (
-                  <span className="repeat-badge">
-                    1
-                  </span>
-                )}
+                {repeat === "one" && <span className="repeat-badge">1</span>}
               </div>
             </button>
-
           </div>
 
           <div className="progress-row">
-
-            <span>
-              {formatTime(progress)}
-            </span>
+            <span>{formatTime(progress)}</span>
 
             <input
               type="range"
@@ -292,38 +257,19 @@ function Player({
               min={0}
               max={duration || 0}
               value={progress}
-              onChange={(e) =>
-                seek(
-                  Number(
-                    e.target.value
-                  )
-                )
-              }
+              onChange={(e) => seek(Number(e.target.value))}
             />
 
-            <span>
-              {formatTime(duration)}
-            </span>
-
+            <span>{formatTime(duration)}</span>
           </div>
-
         </div>
 
         {/* RIGHT */}
-
         <div className="player-right">
-
           <button
-            className={`icon-button ${
-              showQueue
-                ? "active"
-                : ""
-            }`}
-            onClick={() =>
-              setShowQueue(
-                (prev) => !prev
-              )
-            }
+            className={`icon-button ${showQueue ? "active" : ""}`}
+            onClick={() => setShowQueue((prev) => !prev)}
+            title="Playing Queue"
           >
             <ListMusic size={18} />
           </button>
@@ -340,190 +286,98 @@ function Player({
             max={100}
             value={volume * 100}
             className="volume-slider"
-            onChange={(e) =>
-              setVolume(
-                Number(
-                  e.target.value
-                ) / 100
-              )
-            }
+            onChange={(e) => setVolume(Number(e.target.value) / 100)}
           />
-
         </div>
-
       </footer>
 
       {/* QUEUE */}
-
       {showQueue && (
-
         <div className="queue-panel">
-
           <div className="queue-header">
+            <h3>Playing Queue</h3>
 
-            <h3>
-              Playing Queue
-            </h3>
+            <div className="queue-header-actions">
+              <button
+                type="button"
+                className={`queue-radio-btn ${autoplayRelated ? "active" : ""}`}
+                onClick={toggleAutoplayRelated}
+                title={
+                  autoplayRelated
+                    ? "Autoplay related songs: ON"
+                    : "Autoplay related songs: OFF"
+                }
+              >
+                <Radio size={14} />
+                <span>Autoplay</span>
+              </button>
 
-            <button
-              className="icon-button"
-              onClick={() =>
-                setShowQueue(
-                  false
-                )
-              }
-            >
-              <X size={18} />
-            </button>
-
+              <button
+                className="icon-button"
+                onClick={() => setShowQueue(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
           </div>
 
           <div className="queue-list">
-
             {queue.length === 0 ? (
-
-              <p>
-                No songs in queue.
-              </p>
-
+              <p className="queue-empty">No songs in queue.</p>
             ) : (
-
               <>
-
                 {currentSong && (
-
                   <>
-
-                    <div className="queue-section-title">
-                      Now Playing
-                    </div>
+                    <div className="queue-section-title">Now Playing</div>
 
                     <div
                       className="queue-item active"
-                      onClick={() =>
-                        playSong(
-                          currentSong,
-                          queue
-                        )
-                      }
+                      onClick={() => void jumpToIndex(currentIndex)}
                     >
-
-                      <img
-                        src={
-                          currentSong.image?.[2]?.url ||
-                          currentSong.image?.[1]?.url ||
-                          currentSong.image?.[0]?.url ||
-                          ""
-                        }
-                        alt={currentSong.name}
-                      />
+                      <img src={image} alt={currentSong.name} />
 
                       <div className="queue-song-info">
-
-                        <strong>
-                          {currentSong.name}
-                        </strong>
-
-                        <p>
-                          {currentSong
-                            .artists
-                            ?.primary
-                            ?.map(
-                              (artist) =>
-                                artist.name
-                            )
-                            .join(", ")}
-                        </p>
-
-                        <span className="now-playing">
-                          ● Playing
-                        </span>
-
+                        <strong>{currentSong.name}</strong>
+                        <p>{artist}</p>
+                        <span className="now-playing">● Playing</span>
                       </div>
-
                     </div>
-
-                    <div className="queue-section-title">
-                      Next Up
-                    </div>
-
                   </>
-
                 )}
 
-                {[
-                  ...queue.slice(
-                    currentIndex + 1
-                  ),
-                  ...queue.slice(
-                    0,
-                    currentIndex
-                  ),
-                ].map((song) => (
-                                      <div
-                    key={song.id}
-                    className={`queue-item ${
-                      currentSong?.id ===
-                      song.id
-                        ? "active"
-                        : ""
-                    }`}
-                    onClick={() =>
-                      playSong(
-                        song,
-                        queue
-                      )
-                    }
-                  >
+                {manualEntries.length > 0 && (
+                  <>
+                    <div className="queue-section-title">Added to Queue</div>
+                    {manualEntries.map(({ song, actualIndex }) =>
+                      renderQueueItem(song, actualIndex)
+                    )}
+                  </>
+                )}
 
-                    <img
-                      src={
-                        song.image?.[2]
-                          ?.url ||
-                        song.image?.[1]
-                          ?.url ||
-                        song.image?.[0]
-                          ?.url ||
-                        ""
-                      }
-                      alt={song.name}
-                    />
-
-                    <div className="queue-song-info">
-
-                      <strong>
-                        {song.name}
-                      </strong>
-
-                      <p>
-                        {song
-                          .artists
-                          ?.primary
-                          ?.map(
-                            (
-                              artist
-                            ) =>
-                              artist.name
-                          )
-                          .join(", ")}
-                      </p>
-
+                {upNextEntries.length > 0 && (
+                  <>
+                    <div className="queue-section-title">
+                      {upNextEntries.some((e) => e.song._queueSource === "auto")
+                        ? "Next Up · Recommended"
+                        : "Next Up"}
                     </div>
+                    {upNextEntries.map(({ song, actualIndex }) =>
+                      renderQueueItem(song, actualIndex)
+                    )}
+                  </>
+                )}
 
-                  </div>
-
-                ))}
-
+                {isLoadingRelated && (
+                  <p className="queue-loading">
+                    Finding similar tracks…
+                  </p>
+                )}
               </>
-
             )}
-
           </div>
-
         </div>
-
       )}
-          </>
+    </>
   );
 }
 

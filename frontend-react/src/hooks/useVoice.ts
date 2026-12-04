@@ -48,7 +48,7 @@ export function useVoice() {
             const results = await searchMusic(query, 10);
             const songs = Array.isArray(results) ? results : [];
             if (songs.length > 0) {
-              await playSong(songs[0], songs);
+              await playSong(songs[0], [songs[0]], true, { autoRadio: true });
             }
             break;
           }

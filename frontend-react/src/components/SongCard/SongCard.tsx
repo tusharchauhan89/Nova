@@ -1,16 +1,25 @@
 import "./SongCard.css";
 import { useState } from "react";
-import { Play, Heart, ListPlus } from "lucide-react";
+import { Play, Heart, ListPlus, ListEnd, Check } from "lucide-react";
 import { usePlayer } from "../../context/PlayerContext";
-import { likeSong, getRelatedSongs } from "../../services/music";
+import { likeSong } from "../../services/music";
 import { listPlaylists, addSongToPlaylist } from "../../services/playlist";
 import { isLoggedIn } from "../../services/auth";
 
-function SongCard({ song, queue }: { song: any; queue?: any[] }) {
+function SongCard({
+  song,
+  queue,
+  mode = "playlist",
+}: {
+  song: any;
+  queue?: any[];
+  mode?: "search" | "playlist";
+}) {
   const { playSong, addToQueue } = usePlayer();
   const [menuOpen, setMenuOpen] = useState(false);
   const [playlists, setPlaylists] = useState<any[]>([]);
   const [loadingPl, setLoadingPl] = useState(false);
+  const [queuedFlash, setQueuedFlash] = useState(false);
 
   const image =
     song?.image?.[2]?.url ||
@@ -19,25 +28,32 @@ function SongCard({ song, queue }: { song: any; queue?: any[] }) {
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Crect fill='%23333' width='160' height='160'/%3E%3C/svg%3E";
 
   const artist =
-    song?.artists?.primary?.map((a: any) => a.name).join(", ") ||
-    "Unknown";
+    song?.artists?.primary?.map((a: any) => a.name).join(", ") || "Unknown";
 
   const onPlay = async (e: React.MouseEvent) => {
     e.stopPropagation();
     try {
-      await playSong(song, queue && queue.length > 0 ? queue : [song]);
-
-      const related = await getRelatedSongs(song, 15);
-      related.forEach((s) => addToQueue(s));
+      if (mode === "search" || !queue || queue.length <= 1) {
+        await playSong(song, [song], true, { autoRadio: true });
+      } else {
+        await playSong(song, queue, true);
+      }
     } catch (err) {
       console.error(err);
     }
   };
 
+  const onQueue = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    addToQueue(song);
+    setQueuedFlash(true);
+    setTimeout(() => setQueuedFlash(false), 1400);
+  };
+
   const onLike = async (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!isLoggedIn()) {
-      alert("Pehle login karo");
+      alert("Please log in first");
       return;
     }
     try {
@@ -51,7 +67,7 @@ function SongCard({ song, queue }: { song: any; queue?: any[] }) {
   const onAddClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!isLoggedIn()) {
-      alert("Pehle login karo");
+      alert("Please log in first");
       return;
     }
     setLoadingPl(true);
@@ -60,13 +76,13 @@ function SongCard({ song, queue }: { song: any; queue?: any[] }) {
       setPlaylists(Array.isArray(list) ? list : []);
       setMenuOpen(true);
       if (!list?.length) {
-        alert("Pehle Library se playlist banao");
+        alert("Create a playlist from Library first");
       }
     } catch (err: any) {
       console.error(err);
       alert(
         err?.response?.data?.detail ||
-          "Playlists load nahi hui (login check karo)"
+          "Could not load playlists (check login)"
       );
       setMenuOpen(false);
     } finally {
@@ -85,7 +101,7 @@ function SongCard({ song, queue }: { song: any; queue?: any[] }) {
   };
 
   return (
-    <div className="song-card">
+    <div className="song-card" onClick={onPlay}>
       <div className="song-image">
         <img src={image} alt={song?.name || ""} />
         <button type="button" className="play-button" onClick={onPlay}>
@@ -98,9 +114,17 @@ function SongCard({ song, queue }: { song: any; queue?: any[] }) {
         <p>{artist}</p>
       </div>
 
-      <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+      <div style={{ display: "flex", gap: 8, marginTop: 6, alignItems: "center" }}>
         <button type="button" onClick={onLike} title="Like">
           <Heart size={16} />
+        </button>
+        <button
+          type="button"
+          onClick={onQueue}
+          title={queuedFlash ? "Added to queue" : "Add to queue"}
+          style={{ color: queuedFlash ? "#1DB954" : undefined }}
+        >
+          {queuedFlash ? <Check size={16} /> : <ListEnd size={16} />}
         </button>
         <button
           type="button"
@@ -114,6 +138,7 @@ function SongCard({ song, queue }: { song: any; queue?: any[] }) {
 
       {menuOpen && (
         <div
+          onClick={(e) => e.stopPropagation()}
           style={{
             marginTop: 8,
             background: "#282828",
